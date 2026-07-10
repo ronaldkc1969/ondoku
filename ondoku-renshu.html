@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音読れんしゅう帳</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap');
+
+:root{
+  --paper:#FDFCF7;
+  --ink:#1F1F26;
+  --grid:#E4DFD2;
+  --shu:#D9433B;       /* 朱 */
+  --ai:#33549C;        /* 藍 */
+  --kiiro:#FFF3C2;     /* 読んでいる行 */
+  --usuzumi:#8A867C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+.app{
+  min-height:100vh;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(228,223,210,.55) 31px 32px),
+    var(--paper);
+  color:var(--ink);
+  font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;
+}
+.page{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+
+/* --- ホーム --- */
+.hero{display:flex;gap:18px;align-items:center;padding:20px 4px 8px}
+.hero-mark{
+  flex:none;width:76px;height:76px;border-radius:50%;
+  background:var(--shu);color:#fff;
+  font-family:'Shippori Mincho',serif;font-size:40px;font-weight:700;
+  display:grid;place-items:center;
+  box-shadow:0 4px 0 rgba(0,0,0,.08);
+}
+.eyebrow{font-size:13px;letter-spacing:.2em;color:var(--usuzumi);font-weight:700}
+h1{font-size:clamp(26px,5vw,34px);font-weight:900;letter-spacing:.04em}
+.lead{margin-top:4px;color:#555;font-size:14px}
+
+.card-strip{
+  margin:18px 0 10px;padding:14px 18px;
+  background:#fff;border:2px solid var(--grid);border-radius:16px;
+  display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+}
+.stat{display:flex;flex-direction:column;align-items:center;min-width:80px}
+.stat-num{font-size:30px;font-weight:900;line-height:1.1}
+.stat-num.hanamaru{color:var(--shu)}
+.stat-label{font-size:12px;color:var(--usuzumi);font-weight:700}
+.stat-hint{font-size:12px;color:var(--usuzumi);flex:1;min-width:180px}
+
+.section-title{font-size:17px;font-weight:900;margin:26px 2px 12px;
+  border-inline-start:6px solid var(--shu);padding-inline-start:10px}
+.section-title.alt{border-inline-start-color:var(--ai)}
+.section-title.koten{border-inline-start-color:#6B4FA1}
+.section-note{font-size:12px;color:var(--usuzumi);margin:-6px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.passage-wrap{position:relative;display:flex}
+.passage-card{
+  flex:1;text-align:start;background:#fff;border:2px solid var(--grid);
+  border-radius:16px;padding:16px;cursor:pointer;
+  display:flex;flex-direction:column;gap:6px;
+  transition:transform .12s ease, border-color .12s ease;
+  font-family:inherit;color:var(--ink);
+}
+.passage-card:hover,.passage-card:focus-visible{transform:translateY(-2px);border-color:var(--pc)}
+.passage-card:focus-visible{outline:3px solid var(--pc);outline-offset:2px}
+.add-card{
+  border-style:dashed;align-items:center;justify-content:center;text-align:center;
+  --pc:var(--ai);min-height:150px;
+}
+.add-plus{font-size:34px;font-weight:900;color:var(--ai);line-height:1}
+.del-btn{
+  position:absolute;top:-8px;right:-8px;width:28px;height:28px;
+  border-radius:50%;border:2px solid var(--grid);background:#fff;
+  color:var(--usuzumi);font-size:13px;font-weight:900;cursor:pointer;
+  font-family:inherit;
+}
+.del-btn:hover{color:#fff;background:var(--shu);border-color:var(--shu)}
+.del-btn:focus-visible{outline:3px solid var(--shu);outline-offset:1px}
+.kind{
+  align-self:flex-start;font-size:12px;font-weight:900;color:#fff;
+  background:var(--pc);border-radius:999px;padding:2px 12px;
+}
+.kind.small{font-size:11px;padding:2px 10px}
+.ptitle{font-family:'Shippori Mincho',serif;font-size:19px;font-weight:700}
+.pdesc{font-size:13px;color:#555}
+.pmeta{font-size:12px;color:var(--usuzumi)}
+.pstamps{font-size:12px;color:var(--ink);margin-top:2px}
+.foot{margin-top:34px;font-size:12.5px;color:var(--usuzumi);text-align:center}
+
+/* --- 音読画面 --- */
+.read-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.read-title{flex:1;display:flex;align-items:center;gap:10px;min-width:200px}
+.read-title h2{font-family:'Shippori Mincho',serif;font-size:22px}
+
+.toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tool-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.speed-block{display:flex;flex-direction:column;gap:2px;align-items:center}
+.speed-note{font-size:10.5px;color:var(--usuzumi);font-weight:700}
+.chip-set{display:flex;gap:4px;background:#EFEBE0;border-radius:999px;padding:3px;flex-wrap:wrap}
+.chip{
+  border:2px solid var(--grid);background:#fff;border-radius:999px;
+  padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink);
+  font-family:inherit;min-height:40px;
+}
+.chip-set .chip{border-color:transparent;background:transparent;padding:6px 12px;min-height:36px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--ai);outline-offset:1px}
+.color-chip{display:grid;place-items:center;padding:6px 10px}
+.swatch{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--swatch);border:2px solid rgba(0,0,0,.15);display:block;
+}
+.color-chip.on{background:var(--ink);border-color:var(--ink)}
+
+.paper{
+  background:var(--paper-bg,#fff);border:2px solid var(--grid);border-radius:18px;
+  box-shadow:inset 0 0 0 6px rgba(0,0,0,.02);
+  padding:26px 22px;overflow:auto;
+}
+.paper.v{height:min(62vh,540px)}
+.paper.h{max-height:min(62vh,540px)}
+.text-body{line-height:2.5;font-weight:500;letter-spacing:.05em}
+.font-ud .text-body{font-family:'BIZ UDPGothic','Hiragino Sans',sans-serif;font-weight:400}
+.font-ud .text-body ruby,.font-ud .text-body span{font-weight:400}
+.font-mincho .text-body{font-family:'Shippori Mincho',serif}
+.fs-s .text-body{font-size:21px}
+.fs-m .text-body{font-size:25px}
+.fs-l .text-body{font-size:30px}
+
+.vwrite{
+  writing-mode:vertical-rl;
+  height:100%;
+  margin-inline:auto;
+}
+.tline{padding:4px 8px;border-radius:10px;transition:background .25s ease,opacity .25s ease}
+.vwrite .tline{padding:8px 5px}
+.tline.now{background:var(--kiiro);box-shadow:0 0 0 3px var(--pc) inset;font-weight:700}
+.font-ud .tline.now{font-weight:700}
+.tline.done{color:#A9A499}
+.tline.blank{min-height:1em}
+.tline.tappable{cursor:pointer}
+.tline.tappable:hover{background:rgba(0,0,0,.05)}
+/* 「いまの行だけくっきり」:読んでいる行いがいをうすくする */
+.focus-on .tline.back{opacity:.28}
+ruby rt{font-size:.45em;color:#6B6659;font-weight:500;letter-spacing:0}
+
+.audio-bar{
+  display:flex;flex-direction:column;gap:6px;
+  background:#FBF9F2;border:2px solid var(--grid);border-radius:14px;
+  padding:10px 14px;margin-bottom:12px;
+}
+.tts-play{font-weight:900}
+.tts-play.on{background:var(--ai);color:#fff;border-color:var(--ai)}
+.tts-hint{font-size:11.5px;color:var(--usuzumi)}
+.tts-msg{font-size:13px;color:var(--usuzumi)}
+.voice-select{
+  font-family:inherit;font-size:13px;color:var(--ink);
+  border:2px solid var(--grid);border-radius:999px;background:#fff;
+  padding:5px 12px;max-width:180px;
+}
+.chip:disabled,.voice-select:disabled{opacity:.5;cursor:default}
+
+.actions{margin-top:16px;text-align:center}
+.tap-actions{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.primary{
+  font-family:inherit;font-size:20px;font-weight:900;color:#fff;
+  background:var(--shu);border:none;border-radius:999px;
+  padding:16px 44px;cursor:pointer;min-height:56px;
+  box-shadow:0 4px 0 #A72F28;
+}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #A72F28}
+.primary.stop{background:var(--ai);box-shadow:0 4px 0 #24407A}
+.primary.stop:active{box-shadow:0 2px 0 #24407A}
+.primary.big-next{background:var(--ai);box-shadow:0 4px 0 #24407A;font-size:22px;padding:18px 52px}
+.primary.big-next:active{box-shadow:0 2px 0 #24407A}
+.primary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.primary:disabled{opacity:.6;cursor:default}
+.ghost{
+  font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);
+  background:transparent;border:2px solid var(--grid);border-radius:999px;
+  padding:10px 18px;cursor:pointer;min-height:44px;
+}
+.action-hint{margin-top:10px;font-size:13px;color:var(--usuzumi)}
+
+/* --- 文章追加 --- */
+.editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.editor-grid{grid-template-columns:1fr}}
+.editor-form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field-label{font-size:13px;font-weight:900;color:var(--ink)}
+.input{
+  font-family:inherit;font-size:15px;color:var(--ink);
+  border:2px solid var(--grid);border-radius:10px;background:#fff;
+  padding:10px 12px;
+}
+.input:focus-visible{outline:3px solid var(--ai);outline-offset:1px}
+.textarea{resize:vertical;line-height:1.9;min-height:220px}
+.ruby-help{
+  background:#FBF9F2;border-radius:12px;padding:12px 14px;
+  font-size:12.5px;line-height:1.9;color:#555;
+}
+.ruby-help strong{color:var(--ink)}
+.editor-error{color:var(--shu);font-weight:700;font-size:14px}
+.editor-preview{display:flex;flex-direction:column;gap:8px}
+.preview-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.preview-paper{min-height:280px;--paper-bg:#fff}
+.preview-empty{color:var(--usuzumi);font-size:14px;font-family:'Zen Maru Gothic',sans-serif}
+
+/* --- 結果:盛大にほめる --- */
+.result{display:grid;place-items:center;min-height:80vh;position:relative;overflow:hidden}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti-piece{
+  position:absolute;top:-40px;
+  animation:fall 3.2s linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-40px) rotate(0deg);opacity:1}
+  90%{opacity:1}
+  100%{transform:translateY(95vh) rotate(320deg);opacity:0}
+}
+.result-card{
+  background:#fff;border:2px solid var(--grid);border-radius:22px;
+  padding:36px 28px;text-align:center;max-width:560px;width:100%;
+  position:relative;z-index:1;
+}
+.result-card.celebrate{border-color:var(--shu);box-shadow:0 8px 0 rgba(217,67,59,.15)}
+.big-stamp{font-size:88px;line-height:1}
+.big-stamp.bounce{animation:pop .5s ease, wiggle 2s ease .6s infinite}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0deg)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){
+  .big-stamp.bounce{animation:none}
+  .confetti{display:none}
+  .tline,.passage-card{transition:none}
+}
+.praise-big{
+  font-size:clamp(34px,7vw,46px);font-weight:900;color:var(--shu);
+  margin:10px 0 6px;letter-spacing:.04em;
+}
+.praise-sub{font-size:17px;font-weight:700;margin-bottom:14px}
+.result-time{font-size:15px}
+.result-time strong{color:var(--shu)}
+.result-rec{margin-top:10px;font-size:14px;color:#555}
+.stamp-row{display:block;font-size:18px;letter-spacing:2px;margin-top:4px}
+.result-advice{margin:16px 0 22px;font-size:14px;line-height:1.9;text-align:start;
+  background:#FBF9F2;border-radius:12px;padding:12px 14px}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+@media (max-width:560px){
+  .paper.v{height:56vh}
+  .fs-m .text-body{font-size:23px}
+  .fs-l .text-body{font-size:27px}
+}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<script>
+'use strict';
+
+/* ============================================================
+   音読れんしゅう帳 — 文章がつかみにくい子のための音読アプリ
+   (小学4〜5年生・読みに困難のある子への配慮版/HTML単体版)
+
+   ▼ 読みやすさへの配慮
+   ・UDフォント(BIZ UDPゴシック)を標準に(教科書体風の明朝と切りかえ可)
+   ・「いまの行だけくっきり」モード:読んでいる行以外をうすくする
+   ・タップで1行ずつ進む(時間に追われない)/じどう(1〜5)も選べる
+   ・よこ書きを標準に(たて書きにも切りかえ可)
+   ・ふりがなON/OFF、文字サイズ3段階、ゆったりした行間
+   ・紙の色を選べる(白・クリーム・みずいろ・うすみどり)
+   ・お手本の音声読み上げ(1行タップでその行だけ聞ける)
+
+   ▼ 評価について
+   ・時間ははからない。めやす時間・タイマーなし
+   ・さいごまで読めたら、毎回💮スタンプ+盛大にほめる(声によるほめ言葉はなし)
+   ============================================================ */
+
+/* ---------- ふりがな記法のパーサー ----------
+   青空文庫式:
+     漢字《かんじ》          → 直前の漢字のまとまりにふりがな
+     |お天気《てんき》       → |(または|)からの部分にふりがな   */
+const KANJI_RUN = /([一-龠々〆ヵヶ〇]+)$/;
+
+function parseLine(str) {
+  const segs = [];
+  let buf = "";
+  let i = 0;
+  while (i < str.length) {
+    if (str[i] === "《") {
+      const end = str.indexOf("》", i + 1);
+      if (end === -1) {
+        buf += str[i];
+        i++;
+        continue;
+      }
+      const ruby = str.slice(i + 1, end);
+      let pre = buf;
+      let base = "";
+      const bar = Math.max(buf.lastIndexOf("|"), buf.lastIndexOf("|"));
+      if (bar !== -1) {
+        base = buf.slice(bar + 1);
+        pre = buf.slice(0, bar);
+      } else {
+        const m = buf.match(KANJI_RUN);
+        if (m) {
+          base = m[1];
+          pre = buf.slice(0, buf.length - base.length);
+        }
+      }
+      if (base) {
+        if (pre) segs.push(pre);
+        segs.push({ k: base, r: ruby });
+      } else {
+        segs.push(buf + "《" + ruby + "》");
+      }
+      buf = "";
+      i = end + 1;
+    } else {
+      buf += str[i];
+      i++;
+    }
+  }
+  if (buf) segs.push(buf);
+  return segs.length ? segs : [""];
+}
+
+function parseRubyText(text) {
+  const lines = text.replace(/\r/g, "").split("\n").map(parseLine);
+  while (lines.length && lineText(lines[lines.length - 1]).trim() === "") lines.pop();
+  return lines;
+}
+
+/* ---------- ユーティリティ ---------- */
+function lineText(line) {
+  return line.map((s) => (typeof s === "string" ? s : s.k)).join("");
+}
+const passageChars = (p) => p.lines.reduce((n, l) => n + lineText(l).replace(/\s/g, "").length, 0);
+
+/* じどうモードの速さ:1〜5(数字=1秒に読む文字数) */
+const SPEEDS = [1, 2, 3, 4, 5].map((n) => ({ id: String(n), label: String(n), cps: n }));
+const DEFAULT_SPEED_INDEX = 2; // 初期値「3」
+
+/* 音声読み上げの速さ(Web Speech APIのrateパラメータ。ふつう=0.85倍を中心に0.15刻みの5段階) */
+const TTS_RATES = [
+  { label: "とてもゆっくり", rate: 0.55 },
+  { label: "ゆっくり", rate: 0.7 },
+  { label: "ふつう", rate: 0.85 },
+  { label: "はやい", rate: 1.0 },
+  { label: "とてもはやい", rate: 1.15 },
+];
+const DEFAULT_TTS_RATE_INDEX = 2; // 初期値「ふつう」
+
+/* 「。」のあとに入れる、ひと呼吸ぶんの間(ミリ秒)。目安の値で厳密な基準はありません */
+const SENTENCE_PAUSE_MS = 450;
+
+/* 紙の色 */
+const PAPER_COLORS = [
+  { id: "white", label: "白", bg: "#FFFFFF" },
+  { id: "cream", label: "クリーム", bg: "#FBF6E3" },
+  { id: "blue", label: "みずいろ", bg: "#EAF4FB" },
+  { id: "green", label: "うすみどり", bg: "#ECF6EC" },
+];
+
+/* 読み終えたときのほめ言葉(ランダム) */
+const PRAISES = [
+  { big: "すごい!!", sub: "さいごまで読みきったね!かっこいい!" },
+  { big: "やったー!", sub: "ぜんぶ読めたよ!きみは本当にがんばりやさん!" },
+  { big: "かんぺき!", sub: "さいごの一行まで、しっかり読めたね!" },
+  { big: "チャンピオン!", sub: "きょうも読みきった!はくしゅー!!" },
+  { big: "すばらしい!", sub: "こんなに長いお話を読めるなんて、すごいことだよ!" },
+  { big: "だいせいこう!", sub: "きみの声で、お話がいきいきしたよ!" },
+];
+
+/* ---------- れんしゅうのお話(オリジナル+伝承) ---------- */
+const ORIGINALS = [
+  {
+    id: "monogatari",
+    kind: "物語",
+    title: "雨あがりの校庭",
+    desc: "気持ちをこめて、ゆっくりていねいに",
+    color: "#33549C",
+    text: `雨《あめ》がやんで、校庭《こうてい》に
+大《おお》きな水《みず》たまりができていた。
+ぼくは、そっと水《みず》たまりをのぞきこんだ。
+青《あお》い空《そら》と、白《しろ》い雲《くも》がうつっている。
+「まるで、空《そら》が落《お》ちてきたみたいだ。」
+うしろから、健太《けんた》の声《こえ》がした。
+健太《けんた》は、ぼくのとなりにしゃがむと、
+小石《こいし》をひとつ、ぽちゃんと落《お》とした。
+波《なみ》の輪《わ》が、しずかに広《ひろ》がっていく。
+「空が、わらったよ。」
+ぼくたちは顔《かお》を|見合《みあ》わせて、
+水《みず》たまりの空といっしょに、わらった。`,
+  },
+  {
+    id: "setsumei",
+    kind: "説明文",
+    title: "カブトムシの力もち",
+    desc: "はっきりした声で、すらすらと",
+    color: "#2E7D5B",
+    text: `カブトムシは、こん虫の中でも
+とくに力《ちから》が強《つよ》いことで知《し》られています。
+自分《じぶん》の体重《たいじゅう》の二十倍《にじゅうばい》もの重《おも》さを
+引《ひ》っぱることができるのです。
+なぜ、そんなに力が強いのでしょうか。
+ひみつは、かたいからだと、
+太《ふと》くてじょうぶな六本《ろっぽん》のあしにあります。
+あしの先《さき》には、するどいつめがあり、
+木《き》のみきをしっかりつかむことができます。
+このからだのつくりのおかげで、
+カブトムシは「こん虫の王様《おうさま》」と
+よばれているのです。`,
+  },
+  {
+    id: "shi",
+    kind: "詩",
+    title: "かぜのランドセル",
+    desc: "リズムを感じて、明るい声で",
+    color: "#C2662D",
+    text: `かぜが ふいてきた
+ぼくの ランドセルを
+とん と おしてくれた
+
+きょうは なんだか
+いいこと ありそうだ
+
+さかみちだって へっちゃらさ
+かぜと いっしょに かけていく
+
+ランドセルの中《なか》で
+きょうかしょたちも はねている`,
+  },
+  {
+    id: "jugemu",
+    kind: "チャレンジ",
+    title: "じゅげむ(言葉あそび)",
+    desc: "落語でおなじみ。かまずに言えるかな?",
+    color: "#B0413E",
+    text: `じゅげむ じゅげむ
+ごこうの すりきれ
+かいじゃりすいぎょの すいぎょうまつ
+うんらいまつ ふうらいまつ
+くうねるところに すむところ
+やぶらこうじの ぶらこうじ
+ぱいぽ ぱいぽ ぱいぽの しゅーりんがん
+しゅーりんがんの ぐーりんだい
+ぐーりんだいの ぽんぽこぴーの ぽんぽこなーの
+ちょうきゅうめいの ちょうすけ`,
+  },
+];
+
+/* ---------- 教科書でおなじみの作品(パブリックドメイン)20本 ----------
+   ※著作権の切れた作品と古典のみ。表記は一般に流通している本文に
+     もとづきますが、教科書・青空文庫と細部が異なる場合があります。 */
+const C = { story: "#33549C", poem: "#C2662D", koten: "#6B4FA1", haiku: "#2E7D5B", kanbun: "#8C3A62" };
+
+const TEXTBOOK = [
+  {
+    id: "tb-gon1",
+    kind: "物語",
+    title: "ごんぎつね(はじめの場面)",
+    desc: "新美南吉/むかし話らしく、落ち着いた声で",
+    color: C.story,
+    text: `これは、私《わたし》が小さいときに、
+村の茂平《もへい》というおじいさんから
+きいたお話です。
+むかしは、私たちの村のちかくの、
+中山《なかやま》という所に小さなお城があって、
+中山さまというおとの様が、おられたそうです。
+その中山から少しはなれた山の中に、
+「ごんぎつね」というきつねがいました。
+ごんは、ひとりぼっちの小ぎつねで、
+しだのいっぱいしげった森の中に、
+あなをほって住《す》んでいました。
+そして、夜でも昼でも、あたりの村へ出てきて、
+いたずらばかりしました。`,
+  },
+  {
+    id: "tb-gon2",
+    kind: "物語",
+    title: "ごんぎつね(おわりの場面)",
+    desc: "新美南吉/せりふと地の文を読み分けて",
+    color: C.story,
+    text: `兵十《ひょうじゅう》はかけよってきました。
+うちの中を見ると、土間《どま》にくりが
+かためて置《お》いてあるのが、目につきました。
+「おや。」
+兵十はびっくりして、ごんに目を落としました。
+「ごん、おまいだったのか。
+いつも、くりをくれたのは。」
+ごんは、ぐったりと目をつぶったまま、
+うなずきました。
+兵十は、火なわじゅうをばたりと
+取り落としました。
+青いけむりが、まだつつ口から
+細く出ていました。`,
+  },
+  {
+    id: "tb-tebukuro",
+    kind: "物語",
+    title: "手袋を買いに(はじめの場面)",
+    desc: "新美南吉/親子のようすを思いうかべて",
+    color: C.story,
+    text: `寒《さむ》い冬が北方《ほっぽう》から、
+きつねの親子の住んでいる森へも
+やって来ました。
+ある朝、ほらあなから子どものきつねが
+出ようとしましたが、
+「あっ。」とさけんで、目をおさえながら、
+母さんぎつねのところへころげてきました。
+「母ちゃん、目に何かささった。
+ぬいて、早く早く。」と言いました。
+母さんぎつねがびっくりして、
+おそるおそる目をおさえている手を
+取りのけて見ましたが、
+何もささってはいませんでした。
+子どものきつねは、外に出て
+はじめて雪《ゆき》を見たのです。`,
+  },
+  {
+    id: "tb-dendenmushi",
+    kind: "物語",
+    title: "でんでんむしのかなしみ",
+    desc: "新美南吉/しずかに、かみしめるように",
+    color: C.story,
+    text: `一ぴきの でんでんむしが ありました。
+ある日、そのでんでんむしは、
+たいへんなことに気がつきました。
+「わたしは、いままでうっかりしていたけれど、
+わたしのせなかのからの中には、
+かなしみがいっぱいつまっているではないか。」
+このかなしみは、どうしたらよいでしょう。
+でんでんむしは、おともだちの
+でんでんむしのところにやっていきました。
+「わたしはもう、生きていられません。」
+「なんですか。」
+「わたしのせなかのからの中には、
+かなしみがいっぱいつまっているのです。」
+するとおともだちのでんでんむしは言いました。
+「あなたばかりではありません。
+わたしのせなかにも、
+かなしみはいっぱいつまっています。」`,
+  },
+  {
+    id: "tb-amenimo",
+    kind: "詩",
+    title: "雨ニモマケズ",
+    desc: "宮沢賢治/カタカナの文。力強く、まっすぐに",
+    color: C.poem,
+    text: `雨《あめ》ニモマケズ
+風《かぜ》ニモマケズ
+雪《ゆき》ニモ夏《なつ》ノ暑《あつ》サニモマケヌ
+丈夫《じょうぶ》ナカラダヲモチ
+慾《よく》ハナク
+決《けっ》シテ瞋《いか》ラズ
+イツモシヅカニワラッテヰル
+一日《いちにち》ニ玄米《げんまい》四合《よんごう》ト
+味噌《みそ》ト少《すこ》シノ野菜《やさい》ヲタベ
+アラユルコトヲ
+ジブンヲカンジョウニ入《い》レズニ
+ヨクミキキシワカリ
+ソシテワスレズ
+野原《のはら》ノ松《まつ》ノ林《はやし》ノ蔭《かげ》ノ
+小《ちい》サナ萱《かや》ブキノ小屋《こや》ニヰテ
+東《ひがし》ニ病気《びょうき》ノコドモアレバ
+行《い》ッテ看病《かんびょう》シテヤリ
+西《にし》ニツカレタ母《はは》アレバ
+行ッテソノ稲《いね》ノ束《たば》ヲ負《お》ヒ
+南《みなみ》ニ死《し》ニサウナ人《ひと》アレバ
+行ッテコハガラナクテモイヽトイヒ
+北《きた》ニケンクヮヤソショウガアレバ
+ツマラナイカラヤメロトイヒ
+ヒデリノトキハナミダヲナガシ
+サムサノナツハオロオロアルキ
+ミンナニデクノボートヨバレ
+ホメラレモセズ
+クニモサレズ
+サウイフモノニ
+ワタシハナリタイ`,
+  },
+  {
+    id: "tb-chumon",
+    kind: "物語",
+    title: "注文の多い料理店(はじめの場面)",
+    desc: "宮沢賢治/ふしぎなお話のはじまり。わくわくと",
+    color: C.story,
+    text: `二人《ふたり》のわかい紳士《しんし》が、
+すっかりイギリスの兵隊《へいたい》のかたちをして、
+ぴかぴかする鉄砲《てっぽう》をかついで、
+白熊《しろくま》のような犬を二ひきつれて、
+だいぶ山おくの、木の葉のかさかさしたとこを、
+こんなことを言いながら、あるいておりました。
+「ぜんたい、ここらの山はけしからんね。
+鳥もけものも一ぴきもいやがらん。
+なんでもかまわないから、
+早くタンタアーンと、やってみたいもんだなあ。」`,
+  },
+  {
+    id: "tb-matasaburo",
+    kind: "詩",
+    title: "風の又三郎(うたの部分)",
+    desc: "宮沢賢治/風の音をからだで感じて、いきおいよく",
+    color: C.poem,
+    text: `どっどど どどうど どどうど どどう
+青いくるみも吹《ふ》きとばせ
+すっぱいかりんも吹きとばせ
+どっどど どどうど どどうど どどう`,
+  },
+  {
+    id: "tb-yamanashi",
+    kind: "物語",
+    title: "やまなし(五月のはじめ)",
+    desc: "宮沢賢治/水の中のせかい。すきとおった声で",
+    color: C.story,
+    text: `二ひきのかにの子どもらが、
+青白い水の底《そこ》で話していました。
+「クラムボンは わらったよ。」
+「クラムボンは かぷかぷわらったよ。」
+「クラムボンは はねてわらったよ。」
+「クラムボンは かぷかぷわらったよ。」
+上の方や横《よこ》の方は、青くくらく、
+はがねのように見えます。
+つぶつぶあわが流《なが》れていきます。`,
+  },
+  {
+    id: "tb-misuzu1",
+    kind: "詩",
+    title: "わたしと小鳥とすずと",
+    desc: "金子みすゞ/さいごの一行を大切に",
+    color: C.poem,
+    text: `わたしが両手《りょうて》をひろげても、
+お空はちっともとべないが、
+とべる小鳥はわたしのように、
+地面《じべた》をはやくは走れない。
+
+わたしがからだをゆすっても、
+きれいな音は出ないけど、
+あの鳴るすずはわたしのように、
+たくさんなうたは知らないよ。
+
+すずと、小鳥と、それからわたし、
+みんなちがって、みんないい。`,
+  },
+  {
+    id: "tb-misuzu2",
+    kind: "詩",
+    title: "ふしぎ",
+    desc: "金子みすゞ/「ふしぎ」の気持ちをこめて",
+    color: C.poem,
+    text: `わたしはふしぎでたまらない、
+黒い雲からふる雨が、
+銀《ぎん》にひかっていることが。
+
+わたしはふしぎでたまらない、
+青いくわの葉たべている、
+かいこが白くなることが。
+
+わたしはふしぎでたまらない、
+たれもいじらぬ夕顔《ゆうがお》が、
+ひとりでぱらりと開《ひら》くのが。
+
+わたしはふしぎでたまらない、
+たれにきいてもわらってて、
+あたりまえだ、ということが。`,
+  },
+  {
+    id: "tb-kumo",
+    kind: "詩",
+    title: "雲",
+    desc: "山村暮鳥/遠くの雲によびかけるように",
+    color: C.poem,
+    text: `おうい雲よ
+ゆうゆうと
+馬鹿《ばか》にのんきさうぢやないか
+どこまでゆくんだ
+ずつと磐城平《いわきたいら》の方までゆくんか`,
+  },
+  {
+    id: "tb-gojuon",
+    kind: "チャレンジ",
+    title: "五十音(あめんぼ あかいな)",
+    desc: "北原白秋/はっきり、口を大きく。発声練習の定番",
+    color: C.poem,
+    text: `水馬《あめんぼ》赤いな あいうえお
+浮藻《うきも》に小蝦《こえび》も およいでる
+柿《かき》の木 栗《くり》の木 かきくけこ
+啄木鳥《きつつき》こつこつ 枯《か》れけやき
+大角豆《ささげ》に酢《す》をかけ さしすせそ
+その魚《うお》浅瀬《あさせ》で さしました
+立ちましょ喇叭《らっぱ》で たちつてと
+とてとてたったと 飛び立った
+蛞蝓《なめくじ》のろのろ なにぬねの
+納戸《なんど》にぬめって なにねばる
+鳩《はと》ぽっぽ ほろほろ はひふへほ
+日向《ひなた》のお部屋《へや》にゃ 笛《ふえ》をふく
+蒔絵《まきえ》もみごとな まみむめも
+梅《うめ》の実《み》落ちても 見もしまい
+焼栗《やきぐり》ゆで栗 やいゆえよ
+山田《やまだ》に灯《ひ》のつく よいの家《いえ》
+雷鳥《らいちょう》さむかろ らりるれろ
+蓮花《れんげ》が咲《さ》いたら るりの鳥
+わいわいわっしょい わゐうゑを
+植木屋《うえきや》 井戸《いど》がえ お祭りだ`,
+  },
+  {
+    id: "tb-taketori",
+    kind: "古典",
+    title: "竹取物語(はじめ)",
+    desc: "古文/むかしの言葉。ゆっくり、区切って",
+    color: C.koten,
+    text: `今《いま》は昔《むかし》、
+竹取《たけとり》の翁《おきな》といふものありけり。
+野山《のやま》にまじりて竹を取りつつ、
+よろづのことに使ひけり。
+名をば、さぬきの造《みやつこ》となむいひける。
+その竹の中に、
+もと光る竹なむ一筋《ひとすぢ》ありける。
+あやしがりて、寄りて見るに、
+筒《つつ》の中光りたり。
+それを見れば、三寸《さんずん》ばかりなる人、
+いとうつくしうてゐたり。`,
+  },
+  {
+    id: "tb-makura",
+    kind: "古典",
+    title: "枕草子(春はあけぼの)",
+    desc: "清少納言/四季のうつりかわりを感じて",
+    color: C.koten,
+    text: `春はあけぼの。
+やうやう白くなりゆく山ぎは、
+すこしあかりて、
+紫《むらさき》だちたる雲のほそくたなびきたる。
+
+夏は夜《よる》。
+月のころはさらなり。
+やみもなほ、蛍《ほたる》の多く飛びちがひたる。
+また、ただ一つ二つなど、
+ほのかにうち光りて行くもをかし。
+雨など降るもをかし。
+
+秋は夕暮《ゆふぐ》れ。
+夕日のさして、山の端《は》いと近うなりたるに、
+烏《からす》の寝《ね》どころへ行くとて、
+三つ四つ、二つ三つなど、
+飛び急ぐさへあはれなり。
+
+冬はつとめて。
+雪の降りたるは、言ふべきにもあらず。`,
+  },
+  {
+    id: "tb-heike",
+    kind: "古典",
+    title: "平家物語(はじめ)",
+    desc: "古文/おごそかに、鐘の音をひびかせるように",
+    color: C.koten,
+    text: `祇園精舎《ぎをんしやうじや》の鐘《かね》の声、
+諸行無常《しよぎやうむじやう》のひびきあり。
+娑羅双樹《しやらさうじゆ》の花の色、
+盛者必衰《じやうしやひつすい》の理《ことわり》をあらはす。
+おごれる人も久しからず、
+ただ春の夜《よ》の夢のごとし。
+たけき者もつひにはほろびぬ、
+ひとへに風の前の塵《ちり》に同じ。`,
+  },
+  {
+    id: "tb-tsurezure",
+    kind: "古典",
+    title: "徒然草(はじめ)",
+    desc: "兼好法師/一文をとぎれずに読みきってみよう",
+    color: C.koten,
+    text: `つれづれなるままに、
+日暮らし、硯《すずり》に向かひて、
+心にうつりゆくよしなし事を、
+そこはかとなく書きつくれば、
+あやしうこそものぐるほしけれ。`,
+  },
+  {
+    id: "tb-okuno",
+    kind: "古典",
+    title: "おくのほそ道(はじめ)",
+    desc: "松尾芭蕉/旅立ちの気持ちを思いうかべて",
+    color: C.koten,
+    text: `月日《つきひ》は百代《はくたい》の過客《くわかく》にして、
+行きかふ年もまた旅人《たびびと》なり。
+舟《ふね》の上に生涯《しやうがい》を浮かべ、
+馬の口とらへて老いをむかふる者は、
+日々《ひび》旅にして旅をすみかとす。
+古人《こじん》も多く旅に死せるあり。`,
+  },
+  {
+    id: "tb-rongo",
+    kind: "古典",
+    title: "論語(三つの言葉)",
+    desc: "漢文/一つ一つ、意味を思いながら",
+    color: C.kanbun,
+    text: `子《し》曰《いは》く、
+学びて時にこれを習ふ、
+また説《よろこ》ばしからずや。
+朋《とも》あり、遠方《ゑんぱう》より来たる、
+また楽しからずや。
+
+子曰く、
+故《ふる》きを温《たづ》ねて新しきを知れば、
+もつて師《し》となるべし。
+
+子曰く、
+己《おのれ》の欲《ほつ》せざるところは、
+人にほどこすことなかれ。`,
+  },
+  {
+    id: "tb-haiku",
+    kind: "俳句",
+    title: "俳句五選",
+    desc: "芭蕉・蕪村・一茶/五・七・五のリズムで",
+    color: C.haiku,
+    text: `古池《ふるいけ》や
+蛙《かはづ》飛びこむ
+水の音
+(松尾芭蕉《まつおばしよう》)
+
+閑《しづ》かさや
+岩にしみ入る
+蝉《せみ》の声
+(松尾芭蕉)
+
+菜《な》の花や
+月は東《ひがし》に
+日は西に
+(与謝蕪村《よさぶそん》)
+
+雀《すずめ》の子
+そこのけそこのけ
+お馬が通る
+(小林一茶《こばやしいつさ》)
+
+やせ蛙《がへる》
+負けるな一茶
+これにあり
+(小林一茶)`,
+  },
+  {
+    id: "tb-tanka",
+    kind: "短歌",
+    title: "短歌五選",
+    desc: "百人一首から近代まで/五・七・五・七・七で",
+    color: C.haiku,
+    text: `春過ぎて 夏来《き》にけらし 白妙《しろたへ》の
+衣《ころも》ほすてふ 天《あま》の香具山《かぐやま》
+(持統天皇《ぢとうてんのう》)
+
+田子《たご》の浦に うち出でて見れば 白妙の
+富士《ふじ》の高嶺《たかね》に 雪は降りつつ
+(山部赤人《やまべのあかひと》)
+
+奥山《おくやま》に 紅葉《もみぢ》踏み分け 鳴く鹿《しか》の
+声聞く時ぞ 秋は悲しき
+(猿丸大夫《さるまるだいふ》)
+
+白鳥《しらとり》は 哀《かな》しからずや 空の青
+海のあをにも 染《そ》まずただよふ
+(若山牧水《わかやまぼくすい》)
+
+ふるさとの 山に向ひて 言ふことなし
+ふるさとの山は ありがたきかな
+(石川啄木《いしかはたくぼく》)`,
+  },
+];
+
+const CUSTOM_COLORS = ["#6B4FA1", "#1F7A8C", "#A1683A", "#4A6B2A", "#8C3A62"];
+const KINDS = ["物語", "説明文", "詩", "古典", "チャレンジ", "その他"];
+
+const toPassage = (t) => ({ ...t, lines: parseRubyText(t.text) });
+const ORIGINAL_PASSAGES = ORIGINALS.map(toPassage);
+const TEXTBOOK_PASSAGES = TEXTBOOK.map(toPassage);
+
+/* ============================================================
+   ここから アプリ本体(state管理・描画・イベント処理)
+   ============================================================ */
+
+/* ---------- 記録・自作文章の読み書き(window.storage) ---------- */
+async function loadJSON(key, fallback) {
+  try {
+    const r = await window.storage.get(key);
+    return r ? JSON.parse(r.value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+async function saveJSON(key, value) {
+  try {
+    await window.storage.set(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.error("保存に失敗:", e);
+    return false;
+  }
+}
+const REC_KEY = "ondoku-records-v1";
+const CUSTOM_KEY = "ondoku-custom-v1";
+
+/* ---------- HTMLエスケープ ---------- */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/* ---------- ルビ付きテキストのHTML化 ---------- */
+function renderLineSegsHtml(segs, furigana) {
+  return segs
+    .map((s) => {
+      if (typeof s === "string") return escapeHtml(s);
+      if (furigana) {
+        return `<ruby>${escapeHtml(s.k)}<rt>${escapeHtml(s.r)}</rt></ruby>`;
+      }
+      return escapeHtml(s.k);
+    })
+    .join("");
+}
+
+function charsOf(text) {
+  const lines = parseRubyText(text);
+  return lines.reduce((n, l) => n + lineText(l).replace(/\s/g, "").length, 0);
+}
+
+/* ============================================================
+   グローバル状態
+   ============================================================ */
+const STATE = {
+  view: "home", // home | edit | read | result
+  passage: null,
+  records: {},
+  customs: [],
+  customPassages: [],
+  loaded: false,
+  lastResult: null,
+};
+
+let EDITOR = null; // 文章追加画面の状態
+let READER = null; // 音読画面の状態
+
+function refreshCustomPassages() {
+  STATE.customPassages = STATE.customs.map((c, i) => ({
+    ...c,
+    color: CUSTOM_COLORS[i % CUSTOM_COLORS.length],
+    lines: parseRubyText(c.text),
+    custom: true,
+  }));
+}
+
+function findPassageById(id) {
+  return (
+    ORIGINAL_PASSAGES.find((p) => p.id === id) ||
+    TEXTBOOK_PASSAGES.find((p) => p.id === id) ||
+    STATE.customPassages.find((p) => p.id === id) ||
+    null
+  );
+}
+
+function totalStamps() {
+  return Object.values(STATE.records).reduce((n, r) => n + (r.count || 0), 0);
+}
+
+/* ============================================================
+   描画(render)
+   ============================================================ */
+function render() {
+  const app = document.getElementById("app");
+  if (STATE.view === "home") {
+    app.innerHTML = renderHome();
+  } else if (STATE.view === "edit") {
+    app.innerHTML = renderEditor();
+  } else if (STATE.view === "read") {
+    app.innerHTML = renderReaderShell();
+    updateLineClasses();
+  } else if (STATE.view === "result") {
+    app.innerHTML = renderResult();
+  }
+}
+
+/* ---------- ホーム画面 ---------- */
+function passageCardHtml(p, isCustom) {
+  const rec = STATE.records[p.id];
+  const count = rec ? rec.count || 0 : 0;
+  return `
+    <div class="passage-wrap">
+      <button class="passage-card" style="--pc:${p.color}" data-action="select-passage" data-id="${p.id}">
+        <span class="kind">${escapeHtml(p.kind)}</span>
+        <span class="ptitle">${escapeHtml(p.title)}</span>
+        ${p.desc ? `<span class="pdesc">${escapeHtml(p.desc)}</span>` : ""}
+        <span class="pmeta">${passageChars(p)}字</span>
+        <span class="pstamps">${
+          count > 0
+            ? `よんだ回数 ${count}回 ${"💮".repeat(Math.min(count, 8))}${count > 8 ? "…" : ""}`
+            : "はじめてのお話だよ"
+        }</span>
+      </button>
+      ${
+        isCustom
+          ? `<button class="del-btn" data-action="delete-custom" data-id="${p.id}" aria-label="「${escapeHtml(
+              p.title
+            )}」を削除" title="削除">✕</button>`
+          : ""
+      }
+    </div>`;
+}
+
+function renderHome() {
+  const total = STATE.loaded ? totalStamps() : "…";
+  return `
+    <div class="page">
+      <header class="hero">
+        <div class="hero-mark" aria-hidden="true">音</div>
+        <div>
+          <p class="eyebrow">こくご 音読</p>
+          <h1>音読れんしゅう帳</h1>
+          <p class="lead">じぶんのペースで、ゆっくり読んでだいじょうぶ。</p>
+        </div>
+      </header>
+
+      <section class="card-strip" aria-label="がんばりカード">
+        <div class="stat">
+          <span class="stat-num hanamaru">${total}</span>
+          <span class="stat-label">💮 がんばりスタンプ</span>
+        </div>
+        <p class="stat-hint">さいごまで読めたら、💮スタンプが1つ。時間ははかりません。</p>
+      </section>
+
+      <section aria-label="れんしゅうのお話">
+        <h2 class="section-title">れんしゅうのお話</h2>
+        <div class="grid">${ORIGINAL_PASSAGES.map((p) => passageCardHtml(p, false)).join("")}</div>
+      </section>
+
+      <section aria-label="教科書でおなじみの作品">
+        <h2 class="section-title koten">教科書でおなじみの作品</h2>
+        <p class="section-note">著作権のきれた名作と古典です。表記は教科書と少しちがうことがあります。</p>
+        <div class="grid">${TEXTBOOK_PASSAGES.map((p) => passageCardHtml(p, false)).join("")}</div>
+      </section>
+
+      <section aria-label="じぶんの文章">
+        <h2 class="section-title alt">じぶんの文章</h2>
+        <div class="grid">
+          ${STATE.customPassages.map((p) => passageCardHtml(p, true)).join("")}
+          <button class="passage-card add-card" data-action="add-custom">
+            <span class="add-plus" aria-hidden="true">+</span>
+            <span class="ptitle">文章を追加する</span>
+            <span class="pdesc">教科書のお話や、じぶんで書いた文をとうろくできます</span>
+          </button>
+        </div>
+      </section>
+
+      <footer class="foot">音読のこつ:①せすじをのばす ②口を大きく開ける ③「、」で少し、「。」でしっかり休む</footer>
+    </div>`;
+}
+
+/* ---------- 文章追加画面 ---------- */
+const SAMPLE_PLACEHOLDER =
+  "ここに文章を入力します。\n改行すると、行ごとに表示されます。\n1行は短めにすると読みやすくなります。\n\nふりがなのつけ方:\n・秋《あき》の空《そら》 → 漢字のすぐあとに《》で書く\n・|お天気《てんき》 → |から《》までにふりがながつく";
+
+function openEditor() {
+  EDITOR = { kind: "物語", furigana: true, error: "", saving: false, title: "", desc: "", text: "" };
+  STATE.view = "edit";
+  render();
+}
+
+function syncEditorFromDOM() {
+  const t = document.getElementById("editor-title");
+  const d = document.getElementById("editor-desc");
+  const x = document.getElementById("editor-text");
+  if (t) EDITOR.title = t.value;
+  if (d) EDITOR.desc = d.value;
+  if (x) EDITOR.text = x.value;
+}
+
+function renderEditor() {
+  const chars = charsOf(EDITOR.text);
+  return `
+    <div class="page">
+      <div class="read-top">
+        <button class="ghost" data-action="cancel-editor">← もどる</button>
+        <div class="read-title"><h2>文章を追加する</h2></div>
+      </div>
+
+      <div class="editor-grid">
+        <div class="editor-form">
+          <label class="field">
+            <span class="field-label">題名(ひつよう)</span>
+            <input class="input" id="editor-title" value="${escapeHtml(EDITOR.title)}"
+              placeholder="れい:走れメロス(はじめの場面)" maxlength="40">
+          </label>
+
+          <div class="field">
+            <span class="field-label">しゅるい</span>
+            <div class="chip-set" role="group" aria-label="しゅるい">
+              ${KINDS.map(
+                (k) =>
+                  `<button type="button" class="chip ${EDITOR.kind === k ? "on" : ""}" data-action="set-kind" data-kind="${k}">${k}</button>`
+              ).join("")}
+            </div>
+          </div>
+
+          <label class="field">
+            <span class="field-label">ひとことメモ(なくてもよい)</span>
+            <input class="input" id="editor-desc" value="${escapeHtml(EDITOR.desc)}"
+              placeholder="れい:会話のところは声を変えて" maxlength="40">
+          </label>
+
+          <label class="field">
+            <span class="field-label">文章(ひつよう)</span>
+            <textarea class="input textarea" id="editor-text" rows="12"
+              placeholder="${escapeHtml(SAMPLE_PLACEHOLDER)}">${escapeHtml(EDITOR.text)}</textarea>
+          </label>
+
+          <div class="ruby-help">
+            <strong>ふりがなのつけ方</strong>
+            <p>漢字のすぐあとに《》で書きます。 れい:校庭《こうてい》</p>
+            <p>漢字とかなが混ざる言葉は、|(たてぼう)で始まりを示します。 れい:|見合《みあ》わせて</p>
+            <p>1行を短くくぎると、行を目で追いやすくなります。</p>
+          </div>
+
+          ${EDITOR.error ? `<p class="editor-error" role="alert">${escapeHtml(EDITOR.error)}</p>` : ""}
+
+          <div class="result-btns">
+            <button class="primary" data-action="save-custom" ${EDITOR.saving ? "disabled" : ""}>
+              ${EDITOR.saving ? "保存中…" : "保存する"}
+            </button>
+            <button class="ghost" data-action="cancel-editor">やめる</button>
+          </div>
+        </div>
+
+        <div class="editor-preview">
+          <div class="preview-head">
+            <span class="field-label" id="preview-char-count">プレビュー(${chars}字)</span>
+            <button type="button" class="chip ${EDITOR.furigana ? "on" : ""}" data-action="toggle-editor-furigana">
+              ふりがな ${EDITOR.furigana ? "あり" : "なし"}
+            </button>
+          </div>
+          <div class="paper h fs-s font-ud preview-paper">
+            <div class="text-body" id="editor-preview-body">${renderPreviewLinesHtml(EDITOR.text, EDITOR.furigana)}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPreviewLinesHtml(text, furigana) {
+  if (text.trim() === "") {
+    return `<p class="preview-empty">文章を入力すると、ここに表示されます。</p>`;
+  }
+  const lines = parseRubyText(text);
+  return lines
+    .map((line) => {
+      const empty = lineText(line).trim() === "";
+      return `<p class="tline ${empty ? "blank" : ""}">${empty ? "\u3000" : renderLineSegsHtml(line, furigana)}</p>`;
+    })
+    .join("");
+}
+
+function onEditorTextInput(value) {
+  EDITOR.text = value;
+  const body = document.getElementById("editor-preview-body");
+  const count = document.getElementById("preview-char-count");
+  if (body) body.innerHTML = renderPreviewLinesHtml(value, EDITOR.furigana);
+  if (count) count.textContent = `プレビュー(${charsOf(value)}字)`;
+}
+
+async function saveCustomEntry() {
+  syncEditorFromDOM();
+  if (!EDITOR.title.trim()) {
+    EDITOR.error = "題名を入力してください。";
+    render();
+    return;
+  }
+  if (!EDITOR.text.trim()) {
+    EDITOR.error = "文章を入力してください。";
+    render();
+    return;
+  }
+  EDITOR.error = "";
+  EDITOR.saving = true;
+  render();
+  const entry = {
+    id: `custom-${Date.now()}`,
+    title: EDITOR.title.trim(),
+    kind: EDITOR.kind,
+    desc: EDITOR.desc.trim(),
+    text: EDITOR.text,
+  };
+  const next = [...STATE.customs, entry];
+  STATE.customs = next;
+  const ok = await saveJSON(CUSTOM_KEY, next);
+  if (!ok) {
+    EDITOR.saving = false;
+    EDITOR.error = "保存に失敗しました。もう一度お試しください。";
+    render();
+    return;
+  }
+  refreshCustomPassages();
+  STATE.view = "home";
+  render();
+}
+
+async function deleteCustom(id) {
+  const target = STATE.customs.find((c) => c.id === id);
+  if (!target) return;
+  if (!window.confirm(`「${target.title}」を削除します。よろしいですか?`)) return;
+  const next = STATE.customs.filter((c) => c.id !== id);
+  STATE.customs = next;
+  refreshCustomPassages();
+  await saveJSON(CUSTOM_KEY, next);
+  if (STATE.records[id]) {
+    const rec = { ...STATE.records };
+    delete rec[id];
+    STATE.records = rec;
+    await saveJSON(REC_KEY, rec);
+  }
+  render();
+}
+
+/* ============================================================
+   音読画面(Reader)
+   ============================================================ */
+function resetReaderState() {
+  READER = {
+    passage: STATE.passage,
+    furigana: true,
+    vertical: false,
+    fontSize: 1,
+    fontKind: "ud",
+    paperColor: PAPER_COLORS[1],
+    focusMode: true,
+    pacerMode: "tap",
+    speedIdx: DEFAULT_SPEED_INDEX,
+    running: false,
+    currentLine: -1,
+    ttsSupported: typeof window !== "undefined" && "speechSynthesis" in window,
+    voices: [],
+    voiceURI: "",
+    ttsRateIdx: DEFAULT_TTS_RATE_INDEX,
+    ttsPlaying: false,
+    ttsLine: -1,
+    ttsToken: 0,
+    pacerTimeout: null,
+  };
+}
+
+function openPassage(p) {
+  STATE.passage = p;
+  resetReaderState();
+  STATE.view = "read";
+  render();
+  setupVoicesForReader();
+}
+
+function retryReading() {
+  resetReaderState();
+  STATE.view = "read";
+  render();
+  setupVoicesForReader();
+}
+
+function leaveReader() {
+  if (READER) {
+    clearTimeout(READER.pacerTimeout);
+    READER.ttsToken = (READER.ttsToken || 0) + 1;
+    if (READER.ttsSupported) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.onvoiceschanged = null;
+    }
+  }
+}
+
+function nextIndex(from) {
+  const lines = READER.passage.lines;
+  let i = from;
+  while (i < lines.length && lineText(lines[i]).trim() === "") i++;
+  return i < lines.length ? i : -1;
+}
+
+function renderReaderLines() {
+  const lines = READER.passage.lines;
+  return lines
+    .map((line, i) => {
+      const empty = lineText(line).trim() === "";
+      return `<p id="line-${i}" data-idx="${i}" class="tline ${empty ? "blank" : ""}">${
+        empty ? "\u3000" : renderLineSegsHtml(line, READER.furigana)
+      }</p>`;
+    })
+    .join("");
+}
+
+function updateLineClasses() {
+  const lines = READER.passage.lines;
+  const highlightActive = READER.running || READER.ttsPlaying;
+  for (let i = 0; i < lines.length; i++) {
+    const el = document.getElementById("line-" + i);
+    if (!el) continue;
+    const empty = lineText(lines[i]).trim() === "";
+    const isNow = READER.currentLine === i || READER.ttsLine === i;
+    const tappable = READER.ttsSupported && !READER.running && !READER.ttsPlaying && !empty;
+    const cls = ["tline"];
+    if (empty) cls.push("blank");
+    if (isNow) cls.push("now");
+    if (highlightActive && !isNow && !empty) cls.push("back");
+    if (READER.currentLine > i && READER.running) cls.push("done");
+    if (tappable) cls.push("tappable");
+    el.className = cls.join(" ");
+    el.title = tappable ? "タップして読み上げ" : "";
+  }
+}
+
+function scrollToCurrentLine() {
+  if (READER.currentLine >= 0) {
+    const el = document.getElementById("line-" + READER.currentLine);
+    if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "center" });
+  }
+}
+
+function reRenderToolbar() {
+  const el = document.getElementById("toolbar-area");
+  if (el) el.innerHTML = renderToolbar();
+}
+function reRenderAudioBar() {
+  const el = document.getElementById("audio-bar-area");
+  if (el) el.innerHTML = renderAudioBar();
+}
+function reRenderActions() {
+  const el = document.getElementById("actions-area");
+  if (el) el.innerHTML = renderActions();
+}
+
+/* --- 設定トグル(読んでいる内容の再描画をともなわないものはCSSクラスのみ変更) --- */
+function toggleFurigana() {
+  READER.furigana = !READER.furigana;
+  reRenderToolbar();
+  document.getElementById("text-body-area").innerHTML = renderReaderLines();
+  updateLineClasses();
+}
+function toggleVertical() {
+  READER.vertical = !READER.vertical;
+  reRenderToolbar();
+  const paper = document.getElementById("paper-area");
+  paper.classList.toggle("v", READER.vertical);
+  paper.classList.toggle("h", !READER.vertical);
+  document.getElementById("text-body-area").classList.toggle("vwrite", READER.vertical);
+}
+function toggleFontKind() {
+  READER.fontKind = READER.fontKind === "ud" ? "mincho" : "ud";
+  reRenderToolbar();
+  const paper = document.getElementById("paper-area");
+  paper.classList.toggle("font-ud", READER.fontKind === "ud");
+  paper.classList.toggle("font-mincho", READER.fontKind === "mincho");
+}
+function setFontSize(i) {
+  READER.fontSize = i;
+  reRenderToolbar();
+  const paper = document.getElementById("paper-area");
+  ["fs-s", "fs-m", "fs-l"].forEach((c, idx) => paper.classList.toggle(c, idx === i));
+}
+function setPaperColor(id) {
+  const c = PAPER_COLORS.find((p) => p.id === id);
+  READER.paperColor = c;
+  reRenderToolbar();
+  document.getElementById("paper-area").style.setProperty("--paper-bg", c.bg);
+}
+function toggleFocus() {
+  READER.focusMode = !READER.focusMode;
+  reRenderToolbar();
+  document.getElementById("paper-area").classList.toggle("focus-on", READER.focusMode);
+}
+function setPacerMode(mode) {
+  READER.pacerMode = mode;
+  reRenderToolbar();
+}
+function setSpeed(idx) {
+  READER.speedIdx = idx;
+  reRenderToolbar();
+}
+
+/* --- 練習の進行 --- */
+function startReading() {
+  if (READER.ttsSupported) {
+    READER.ttsToken = (READER.ttsToken || 0) + 1;
+    window.speechSynthesis.cancel();
+    READER.ttsPlaying = false;
+    READER.ttsLine = -1;
+  }
+  READER.running = true;
+  READER.currentLine = nextIndex(0);
+  reRenderAudioBar();
+  reRenderActions();
+  updateLineClasses();
+  scrollToCurrentLine();
+  if (READER.pacerMode === "auto") startAutoPacer();
+}
+
+function startAutoPacer() {
+  clearTimeout(READER.pacerTimeout);
+  let idx = READER.currentLine >= 0 ? READER.currentLine : 0;
+  const step = () => {
+    if (!READER.running || READER.pacerMode !== "auto") return;
+    const speed = SPEEDS[READER.speedIdx];
+    const next = nextIndex(idx);
+    if (next === -1) {
+      finishNow();
+      return;
+    }
+    READER.currentLine = next;
+    updateLineClasses();
+    scrollToCurrentLine();
+    const chars = lineText(READER.passage.lines[next]).replace(/\s/g, "").length;
+    const ms = Math.max(1000, (chars / speed.cps) * 1000);
+    idx = next + 1;
+    READER.pacerTimeout = setTimeout(step, ms);
+  };
+  step();
+}
+
+function advanceLine() {
+  if (!READER.running || READER.pacerMode !== "tap") return;
+  const next = nextIndex(READER.currentLine + 1);
+  if (next === -1) {
+    finishNow();
+    return;
+  }
+  READER.currentLine = next;
+  updateLineClasses();
+  scrollToCurrentLine();
+}
+
+function finishNow() {
+  READER.running = false;
+  clearTimeout(READER.pacerTimeout);
+  READER.currentLine = -1;
+  updateLineClasses();
+  reRenderActions();
+  finishReading();
+}
+
+/* --- お手本の読み上げ(音声) --- */
+function loadVoicesIfNeeded() {
+  if (!READER || !READER.ttsSupported) return;
+  const all = window.speechSynthesis.getVoices();
+  const ja = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith("ja"));
+  const list = ja.length ? ja : all;
+  READER.voices = list;
+  if (!(READER.voiceURI && list.some((v) => v.voiceURI === READER.voiceURI))) {
+    READER.voiceURI = list[0] ? list[0].voiceURI : "";
+  }
+}
+
+function setupVoicesForReader() {
+  if (!READER.ttsSupported) return;
+  loadVoicesIfNeeded();
+  reRenderAudioBar();
+  window.speechSynthesis.onvoiceschanged = () => {
+    loadVoicesIfNeeded();
+    reRenderAudioBar();
+  };
+}
+
+/* 「。」で文ごとに分割する。「。」の直後に閉じかっこが続く場合はまとめて1文にする
+   (サロゲートペアも壊れないようArray.fromで文字単位に処理) */
+function splitSentences(text) {
+  const CLOSERS = "」』】)）";
+  const chars = Array.from(text);
+  const result = [];
+  let buf = "";
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    buf += ch;
+    if (ch === "。") {
+      let j = i + 1;
+      while (j < chars.length && CLOSERS.includes(chars[j])) {
+        buf += chars[j];
+        j++;
+      }
+      i = j - 1;
+      result.push(buf);
+      buf = "";
+    }
+  }
+  if (buf) result.push(buf);
+  return result.length ? result : [text];
+}
+
+/* 現在の読み上げをすべて無効化するためのトークンを発行する */
+function nextTtsToken() {
+  READER.ttsToken = (READER.ttsToken || 0) + 1;
+  return READER.ttsToken;
+}
+
+/* 1つの文チャンクを読み上げ、「。」で終わっていればひと呼吸おいて次へ進む */
+function speakChunks(chunks, chunkIdx, token, onAllDone) {
+  if (token !== READER.ttsToken) return;
+  if (chunkIdx >= chunks.length) {
+    onAllDone();
+    return;
+  }
+  const chunkText = chunks[chunkIdx];
+  const utter = new window.SpeechSynthesisUtterance(chunkText);
+  utter.lang = "ja-JP";
+  utter.rate = TTS_RATES[READER.ttsRateIdx].rate;
+  const v = READER.voices.find((v) => v.voiceURI === READER.voiceURI);
+  if (v) utter.voice = v;
+  const advance = () => {
+    if (token !== READER.ttsToken) return;
+    if (chunkText.trim().endsWith("。")) {
+      setTimeout(() => speakChunks(chunks, chunkIdx + 1, token, onAllDone), SENTENCE_PAUSE_MS);
+    } else {
+      speakChunks(chunks, chunkIdx + 1, token, onAllDone);
+    }
+  };
+  utter.onend = advance;
+  utter.onerror = advance;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakLineAt(idx, token) {
+  if (!READER.ttsSupported || token !== READER.ttsToken) return;
+  const lines = READER.passage.lines;
+  if (idx >= lines.length) {
+    READER.ttsPlaying = false;
+    READER.ttsLine = -1;
+    reRenderAudioBar();
+    updateLineClasses();
+    return;
+  }
+  const text = lineText(lines[idx]);
+  if (text.trim() === "") {
+    speakLineAt(idx + 1, token);
+    return;
+  }
+  READER.ttsLine = idx;
+  updateLineClasses();
+  speakChunks(splitSentences(text), 0, token, () => speakLineAt(idx + 1, token));
+}
+
+function startTTS() {
+  if (!READER.ttsSupported || READER.running) return;
+  window.speechSynthesis.cancel();
+  const token = nextTtsToken();
+  READER.ttsPlaying = true;
+  reRenderAudioBar();
+  speakLineAt(0, token);
+}
+function stopTTS() {
+  if (!READER.ttsSupported) return;
+  nextTtsToken();
+  window.speechSynthesis.cancel();
+  READER.ttsPlaying = false;
+  READER.ttsLine = -1;
+  reRenderAudioBar();
+  updateLineClasses();
+}
+function speakSingleLine(idx) {
+  if (!READER.ttsSupported || READER.running || READER.ttsPlaying) return;
+  const lines = READER.passage.lines;
+  const text = lineText(lines[idx]);
+  if (text.trim() === "") return;
+  window.speechSynthesis.cancel();
+  const token = nextTtsToken();
+  READER.ttsLine = idx;
+  updateLineClasses();
+  speakChunks(splitSentences(text), 0, token, () => {
+    if (token !== READER.ttsToken) return;
+    READER.ttsLine = -1;
+    updateLineClasses();
+  });
+}
+function setTtsRate(i) {
+  READER.ttsRateIdx = i;
+  reRenderAudioBar();
+}
+function setVoice(uri) {
+  READER.voiceURI = uri;
+}
+
+/* --- Readerのツールバー・音声バー・操作ボタンのHTML --- */
+function renderToolbar() {
+  const sizeLabels = ["小", "中", "大"];
+  return `
+    <div class="tool-group">
+      <button class="chip ${READER.furigana ? "on" : ""}" data-action="toggle-furigana">ふりがな ${
+    READER.furigana ? "あり" : "なし"
+  }</button>
+      <button class="chip ${READER.vertical ? "on" : ""}" data-action="toggle-vertical">${
+    READER.vertical ? "たて書き" : "よこ書き"
+  }</button>
+      <button class="chip" data-action="toggle-font-kind">じ:${READER.fontKind === "ud" ? "ゴシック" : "明朝"}</button>
+      <div class="chip-set" role="group" aria-label="文字の大きさ">
+        ${sizeLabels
+          .map(
+            (l, i) =>
+              `<button class="chip ${READER.fontSize === i ? "on" : ""}" data-action="set-font-size" data-size="${i}">${l}</button>`
+          )
+          .join("")}
+      </div>
+      <div class="chip-set" role="group" aria-label="紙の色">
+        ${PAPER_COLORS.map(
+          (c) =>
+            `<button class="chip color-chip ${
+              READER.paperColor.id === c.id ? "on" : ""
+            }" style="--swatch:${c.bg}" data-action="set-paper-color" data-color="${c.id}" aria-label="紙の色:${c.label}" title="${c.label}"><span class="swatch" aria-hidden="true"></span></button>`
+        ).join("")}
+      </div>
+    </div>
+    <div class="tool-group">
+      <button class="chip ${READER.focusMode ? "on" : ""}" data-action="toggle-focus">いまの行だけくっきり ${
+    READER.focusMode ? "ON" : "OFF"
+  }</button>
+      <div class="chip-set" role="group" aria-label="行のすすみかた">
+        <button class="chip ${READER.pacerMode === "tap" ? "on" : ""}" data-action="set-pacer-mode" data-mode="tap">タップですすむ</button>
+        <button class="chip ${READER.pacerMode === "auto" ? "on" : ""}" data-action="set-pacer-mode" data-mode="auto">じどう</button>
+      </div>
+      ${
+        READER.pacerMode === "auto"
+          ? `<div class="speed-block">
+        <div class="chip-set" role="group" aria-label="読む速さ">
+          ${SPEEDS.map(
+            (s, i) =>
+              `<button class="chip ${READER.speedIdx === i ? "on" : ""}" data-action="set-speed" data-idx="${i}">${s.label}</button>`
+          ).join("")}
+        </div>
+        <span class="speed-note">速さ(1秒に読む字数)</span>
+      </div>`
+          : ""
+      }
+    </div>`;
+}
+
+function renderAudioBar() {
+  if (!READER.ttsSupported) {
+    return `<p class="tts-msg">この端末・ブラウザでは読み上げ機能を利用できないようです。</p>`;
+  }
+  const playBtn = !READER.ttsPlaying
+    ? `<button class="chip tts-play" data-action="tts-play" ${READER.running ? "disabled" : ""}>🔊 お手本を聞く</button>`
+    : `<button class="chip tts-play on" data-action="tts-stop">■ 読み上げを止める</button>`;
+  const rateChips = TTS_RATES.map(
+    (r, i) =>
+      `<button class="chip ${READER.ttsRateIdx === i ? "on" : ""}" data-action="set-tts-rate" data-idx="${i}" ${
+        READER.ttsPlaying ? "disabled" : ""
+      }>${r.label}</button>`
+  ).join("");
+  const voiceSelect =
+    READER.voices.length > 1
+      ? `<select class="voice-select" id="voice-select" ${READER.ttsPlaying ? "disabled" : ""} aria-label="読み上げる声">
+      ${READER.voices
+        .map(
+          (v) =>
+            `<option value="${escapeHtml(v.voiceURI)}" ${v.voiceURI === READER.voiceURI ? "selected" : ""}>${escapeHtml(
+              v.name
+            )}</option>`
+        )
+        .join("")}
+    </select>`
+      : "";
+  return `
+    <div class="tool-group">
+      ${playBtn}
+      <div class="chip-set" role="group" aria-label="読み上げの速さ">${rateChips}</div>
+      ${voiceSelect}
+    </div>
+    <p class="tts-hint">れんしゅうの前に、行をタップするとその行だけ読み上げます。</p>`;
+}
+
+function renderActions() {
+  if (!READER.running) {
+    return `<button class="primary" data-action="start-reading">▶ 音読スタート</button>
+      <p class="action-hint">じゅんびができたら、スタートをおして声に出して読もう。あわてなくてだいじょうぶ</p>`;
+  }
+  if (READER.pacerMode === "tap") {
+    return `<div class="tap-actions">
+        <button class="primary big-next" data-action="tap-next">つぎの行へ ▶</button>
+        <button class="ghost" data-action="tap-finish">ここでおわる</button>
+      </div>
+      <p class="action-hint">光っている行を読んだら、ボタンか文章をタップ。さいごまでいくと…おたのしみ!</p>`;
+  }
+  return `<button class="primary stop" data-action="auto-finish">■ 読み終わった!</button>
+    <p class="action-hint">光っている行に合わせて読もう。じどうでさいごまで進むよ</p>`;
+}
+
+function renderReaderShell() {
+  const p = STATE.passage;
+  const sizeClass = ["fs-s", "fs-m", "fs-l"][READER.fontSize];
+  const fontClass = READER.fontKind === "ud" ? "font-ud" : "font-mincho";
+  return `
+    <div class="page">
+      <div class="read-top">
+        <button class="ghost" data-action="back-home">← もどる</button>
+        <div class="read-title">
+          <span class="kind small" style="--pc:${p.color}">${escapeHtml(p.kind)}</span>
+          <h2>${escapeHtml(p.title)}</h2>
+        </div>
+      </div>
+
+      <div class="toolbar" id="toolbar-area">${renderToolbar()}</div>
+      <div class="audio-bar" id="audio-bar-area">${renderAudioBar()}</div>
+
+      <div class="paper ${READER.vertical ? "v" : "h"} ${sizeClass} ${fontClass} ${READER.focusMode ? "focus-on" : ""}"
+        id="paper-area" style="--pc:${p.color};--paper-bg:${READER.paperColor.bg}">
+        <div class="text-body ${READER.vertical ? "vwrite" : ""}" id="text-body-area">${renderReaderLines()}</div>
+      </div>
+
+      <div class="actions" id="actions-area">${renderActions()}</div>
+    </div>`;
+}
+
+/* ============================================================
+   結果画面:盛大にほめる
+   ============================================================ */
+const CONFETTI_EMOJI = ["🎉", "✨", "🌟", "💮", "🎊", "⭐", "🌸"];
+
+async function finishReading() {
+  const p = STATE.passage;
+  const prev = STATE.records[p.id] || { count: 0 };
+  const count = (prev.count || 0) + 1;
+  const next = { ...STATE.records, [p.id]: { count } };
+  STATE.records = next;
+  await saveJSON(REC_KEY, next);
+  STATE.lastResult = {
+    passage: p,
+    count,
+    praise: PRAISES[Math.floor(Math.random() * PRAISES.length)],
+  };
+  STATE.view = "result";
+  render();
+}
+
+function renderResult() {
+  const p = STATE.lastResult.passage;
+  const praise = STATE.lastResult.praise;
+  const count = STATE.lastResult.count || 1;
+  const confetti = Array.from({ length: 18 })
+    .map((_, i) => {
+      const left = (i * 100) / 18 + 2;
+      const delay = (i % 6) * 0.25;
+      const size = 20 + (i % 4) * 8;
+      return `<span class="confetti-piece" style="left:${left}%;animation-delay:${delay}s;font-size:${size}px">${
+        CONFETTI_EMOJI[i % CONFETTI_EMOJI.length]
+      }</span>`;
+    })
+    .join("");
+  return `
+    <div class="page result">
+      <div class="confetti" aria-hidden="true">${confetti}</div>
+      <div class="result-card celebrate" style="--pc:${p.color}">
+        <div class="big-stamp bounce">💮</div>
+        <h2 class="praise-big">${escapeHtml(praise.big)}</h2>
+        <p class="praise-sub">${escapeHtml(praise.sub)}</p>
+        <p class="result-time">「${escapeHtml(p.title)}」(${passageChars(p)}字)を<strong>さいごまで</strong>読めました!</p>
+        <p class="result-rec">
+          このお話を読んだ回数:${count}回
+          <span class="stamp-row">${"💮".repeat(Math.min(count, 10))}${count > 10 ? "…" : ""}</span>
+        </p>
+        <p class="result-advice">きょうもよくがんばったね。読めたことが、いちばんすごいこと。休けいしてもいいし、もう一回読んでもいいよ。</p>
+        <div class="result-btns">
+          <button class="primary" data-action="retry">もう一回読む</button>
+          <button class="ghost" data-action="go-home">ほかのお話をえらぶ</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   イベント処理(クリック・入力の委譲)
+   ============================================================ */
+function handleAction(action, el) {
+  switch (action) {
+    case "select-passage": {
+      const p = findPassageById(el.dataset.id);
+      if (p) openPassage(p);
+      break;
+    }
+    case "add-custom":
+      openEditor();
+      break;
+    case "delete-custom":
+      deleteCustom(el.dataset.id);
+      break;
+    case "cancel-editor":
+      STATE.view = "home";
+      render();
+      break;
+    case "save-custom":
+      saveCustomEntry();
+      break;
+    case "set-kind":
+      syncEditorFromDOM();
+      EDITOR.kind = el.dataset.kind;
+      render();
+      break;
+    case "toggle-editor-furigana":
+      syncEditorFromDOM();
+      EDITOR.furigana = !EDITOR.furigana;
+      render();
+      break;
+    case "back-home":
+      leaveReader();
+      STATE.view = "home";
+      STATE.passage = null;
+      render();
+      break;
+    case "toggle-furigana":
+      toggleFurigana();
+      break;
+    case "toggle-vertical":
+      toggleVertical();
+      break;
+    case "toggle-font-kind":
+      toggleFontKind();
+      break;
+    case "set-font-size":
+      setFontSize(parseInt(el.dataset.size, 10));
+      break;
+    case "set-paper-color":
+      setPaperColor(el.dataset.color);
+      break;
+    case "toggle-focus":
+      toggleFocus();
+      break;
+    case "set-pacer-mode":
+      setPacerMode(el.dataset.mode);
+      break;
+    case "set-speed":
+      setSpeed(parseInt(el.dataset.idx, 10));
+      break;
+    case "start-reading":
+      startReading();
+      break;
+    case "tap-next":
+      advanceLine();
+      break;
+    case "tap-finish":
+    case "auto-finish":
+      finishNow();
+      break;
+    case "tts-play":
+      startTTS();
+      break;
+    case "tts-stop":
+      stopTTS();
+      break;
+    case "set-tts-rate":
+      setTtsRate(parseInt(el.dataset.idx, 10));
+      break;
+    case "retry":
+      leaveReader();
+      retryReading();
+      break;
+    case "go-home":
+      leaveReader();
+      STATE.view = "home";
+      STATE.passage = null;
+      render();
+      break;
+    default:
+      break;
+  }
+}
+
+function onAppClick(e) {
+  const dataBtn = e.target.closest("[data-action]");
+  if (dataBtn) {
+    handleAction(dataBtn.dataset.action, dataBtn);
+    return;
+  }
+  if (STATE.view === "read" && READER) {
+    if (READER.running && READER.pacerMode === "tap" && e.target.closest("#paper-area")) {
+      advanceLine();
+      return;
+    }
+    const lineEl = e.target.closest(".tline[data-idx]");
+    if (lineEl && READER.ttsSupported && !READER.running && !READER.ttsPlaying) {
+      const idx = parseInt(lineEl.dataset.idx, 10);
+      if (!isNaN(idx)) speakSingleLine(idx);
+    }
+  }
+}
+
+function onAppInput(e) {
+  if (e.target.id === "editor-text") {
+    onEditorTextInput(e.target.value);
+  } else if (e.target.id === "editor-title") {
+    EDITOR.title = e.target.value;
+  } else if (e.target.id === "editor-desc") {
+    EDITOR.desc = e.target.value;
+  }
+}
+
+function onAppChange(e) {
+  if (e.target.id === "voice-select") {
+    setVoice(e.target.value);
+  }
+}
+
+/* ============================================================
+   初期化
+   ============================================================ */
+async function init() {
+  const app = document.getElementById("app");
+  app.addEventListener("click", onAppClick);
+  app.addEventListener("input", onAppInput);
+  app.addEventListener("change", onAppChange);
+
+  render(); // 読み込み中の表示
+
+  STATE.records = await loadJSON(REC_KEY, {});
+  STATE.customs = await loadJSON(CUSTOM_KEY, []);
+  refreshCustomPassages();
+  STATE.loaded = true;
+  render();
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
